@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutorial Excel Animasi Interaktif: Fungsi FILTER</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Calibri, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f5f5f5; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { width: 100%; max-width: 1250px; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        
+        .header { margin-bottom: 20px; border-bottom: 2px solid #217346; padding-bottom: 15px; }
+        .header h1 { color: #217346; font-size: 24px; margin-bottom: 8px; }
+        .header p { color: #555; font-size: 15px; line-height: 1.5; }
+
+        /* --- TABS --- */
+        .formula-tabs { display: flex; gap: 10px; flex-wrap: wrap; width: 100%; margin-bottom: 20px; }
+        .tab-btn { padding: 10px 16px; border: 1px solid #ccc; background: #fff; border-radius: 6px; cursor: pointer; font-size: 13.5px; font-weight: 600; color: #555; transition: all 0.2s; }
+        .tab-btn:hover:not(:disabled) { border-color: #bbb; background: #f9f9f9; }
+        .tab-btn.active { background: #217346; color: white; border-color: #217346; box-shadow: 0 2px 4px rgba(33,115,70,0.3); }
+        .tab-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* --- EXPLANATION BOXES --- */
+        .short-info-box { background: #f4f9f5; border-left: 4px solid #217346; border-radius: 6px; padding: 16px 20px; margin-bottom: 25px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); font-size: 14.5px; color: #333; line-height: 1.6; }
+        .short-info-box .formula-text { font-family: 'Consolas', 'Courier New', monospace; color: #0000ff; font-weight: bold; display: block; margin-top: 6px; font-size: 14px;}
+
+        .explanation-box { background: #f8f9fa; border-left: 4px solid #217346; border-radius: 6px; padding: 25px; margin-bottom: 25px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .explanation-box h3 { color: #217346; margin-bottom: 20px; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+        .explanation-box h4 { color: #333; margin-top: 15px; margin-bottom: 8px; font-size: 15px; }
+        .explanation-box p, .explanation-box ul { color: #555; font-size: 14.5px; line-height: 1.6; margin-bottom: 12px; }
+        .explanation-box ul { padding-left: 22px; }
+        .explanation-box li { margin-bottom: 6px; }
+        .code-snippet { font-family: 'Consolas', 'Courier New', monospace; background: #e8f4e8; color: #155724; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 13.5px; }
+
+        /* --- KONTROL BOX (ACTIONS) --- */
+        .ctrl { padding: 15px 20px; display: flex; flex-direction: column; background: #fff; border-radius: 8px; border: 1px solid #e9ecef; margin-top: 15px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); width: 100%; }
+        .ctrl-actions { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; width: 100%; }
+        
+        .btnr { padding: 10px 20px; background: #217346; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.2s; box-shadow: 0 2px 4px rgba(33,115,70,0.3); display: flex; align-items: center; gap: 8px; }
+        .btnr:hover:not(:disabled) { background: #1a5c33; transform: translateY(-1px); box-shadow: 0 4px 6px rgba(33,115,70,0.4); }
+        .btnr:active:not(:disabled) { transform: translateY(0); box-shadow: 0 1px 2px rgba(33,115,70,0.3); }
+        .btnr:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; }
+        
+        .btng { padding: 10px 16px; background: #fff; color: #555; border: 1px solid #ccc; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s; display: flex; align-items: center; gap: 6px; outline: none; }
+        .btng:hover:not(:disabled) { background: #f0f0f0; border-color: #bbb; color: #333; }
+        .btng:disabled { opacity: 0.6; cursor: not-allowed; }
+        
+        .ctrl-info { font-size: 13px; color: #666; margin-left: auto; display: flex; align-items: center; gap: 6px; font-style: italic; }
+
+        /* --- EXCEL WORKBOOK STYLES --- */
+        .xl { border: 1px solid #b0b0b0; border-radius: 6px; overflow: hidden; background: #fff; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .xl.top-xl { margin-bottom: 0px; }
+        .tbar { padding: 8px 14px; display: flex; align-items: center; gap: 10px; }
+        .macs { display: flex; gap: 6px; }
+        .mac { width: 12px; height: 12px; border-radius: 50%; }
+        .tbar-t { color: #fff; font-size: 13px; font-weight: 500; letter-spacing: 0.5px; }
+        .ribbon { background: #f3f9f5; border-bottom: 1px solid #c8dfc8; padding: 5px 10px; display: flex; gap: 15px; }
+        .rb { font-size: 12px; color: #1a5c33; padding: 4px 8px; border-radius: 3px; cursor: default; transition: background 0.2s; }
+        .rb:hover { background: #e2f0e2; }
+        .fbar { display: flex; align-items: center; border-bottom: 1px solid #d0d0d0; background: #fff; height: 30px; }
+        .nb { width: 80px; min-width: 80px; padding: 0 8px; font-family: 'Consolas', 'Courier New', monospace; font-size: 13px; color: #333; border-right: 1px solid #d0d0d0; height: 100%; display: flex; align-items: center; font-weight: bold; background: #f9f9f9; justify-content: center; }
+        .ffx { padding: 0 12px; color: #217346; font-size: 14px; border-right: 1px solid #d0d0d0; height: 100%; display: flex; align-items: center; font-style: italic; font-weight: 700; background: #f9f9f9; }
+        .ft { flex: 1; padding: 0 12px; font-family: 'Consolas', 'Courier New', monospace; font-size: 14px; color: #111; display: flex; align-items: center; overflow: hidden; }
+        
+        .gw { position: relative; overflow: auto; background: #e6e6e6; }
+        table { border-collapse: collapse; width: 100%; table-layout: fixed; background: #fff; }
+        .cn { width: 35px; height: 24px; background: #e0e0e0; border-right: 1px solid #c8c8c8; border-bottom: 1px solid #c8c8c8; }
+        .ch { background: #f0f0f0; border-right: 1px solid #c8c8c8; border-bottom: 1px solid #c8c8c8; text-align: center; font-size: 13px; color: #444; height: 24px; font-weight: normal; padding: 0; transition: all 0.2s; }
+        .ch.hl { background: #d0e8d0; color: #1a4d2e; font-weight: bold; border-bottom: 2px solid #217346; }
+        .rn { background: #f0f0f0; border-right: 1px solid #c8c8c8; border-bottom: 1px solid #dfdfdf; font-size: 13px; color: #444; text-align: center; width: 35px; padding: 0; transition: all 0.2s; }
+        .rn.hl { background: #d0e8d0; color: #1a4d2e; font-weight: bold; border-right: 2px solid #217346; }
+        .c { height: 28px; border-right: 1px solid #e0e0e0; border-bottom: 1px solid #e0e0e0; font-size: 14px; padding: 0 8px; vertical-align: middle; color: #222; background: #fff; outline: none; cursor: cell; white-space: nowrap; overflow: hidden; }
+        .c.r { font-family: 'Segoe UI', sans-serif; text-align: left; }
+        .c.hdr { background: #e8f4e8; font-weight: bold; color: #1a4d2e; text-align: center; border-bottom: 2px solid #b0d0b0; }
+        .c.lbl { color: #333; font-weight: bold; background-color: #f9f9f9; text-align: right; }
+        .c.inp { background: #fffbe6; cursor: text; transition: background 0.2s; }
+        .c.inp:hover { background: #fff5c2; }
+        .c.inp:focus { outline: 2px solid #217346; outline-offset: -2px; z-index: 2; position: relative; background: #fff; box-shadow: 0 0 5px rgba(33,115,70,0.3); }
+        
+        .c.editing { 
+            position: relative;
+            overflow: visible !important; 
+            z-index: 50; 
+        }
+        .edit-box {
+            position: absolute;
+            top: -1px; left: -1px;
+            min-width: calc(100% + 2px);
+            height: calc(100% + 2px);
+            background: #fff;
+            padding: 0 6px;
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 14.5px;
+            color: #000;
+            z-index: 51;
+            border: 1.5px solid #217346;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+        .bcur {
+            display: inline-block;
+            width: 1px;
+            height: 16px;
+            background: #000;
+            animation: blink 1s step-end infinite;
+            margin-left: 2px;
+        }
+        
+        .xlcur { position: absolute; border: 2.5px solid #217346; pointer-events: none; z-index: 15; opacity: 0; transition: top .45s ease-in-out, left .45s ease-in-out, width .45s ease-in-out, height .45s ease-in-out, opacity .2s; box-shadow: 0 2px 4px rgba(0,0,0,0.1); background: rgba(33, 115, 70, 0.08); }
+        .xlcur::after { content: ''; position: absolute; bottom: -5px; right: -5px; width: 8px; height: 8px; background: #217346; border: 1.5px solid #fff; cursor: crosshair; }
+        
+        .formula-sel { position: absolute; background-color: rgba(33, 115, 70, 0.1); background-image: url("data:image/svg+xml,%3Csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' fill='none' stroke='%23217346' stroke-width='4' stroke-dasharray='8, 6' stroke-dashoffset='0'%3E%3Canimate attributeName='stroke-dashoffset' values='14;0' dur='0.6s' repeatCount='indefinite'/%3E%3C/rect%3E%3C/svg%3E"); pointer-events: none; z-index: 14; opacity: 0; box-sizing: border-box; transition: top .45s ease-in-out, left .45s ease-in-out, width .45s ease-in-out, height .45s ease-in-out, opacity .2s; }
+
+        .mou { position: absolute; pointer-events: none; z-index: 20; opacity: 0; transition: top .45s ease-in-out, left .45s ease-in-out, opacity .2s, transform .15s; filter: drop-shadow(2px 4px 4px rgba(0,0,0,0.3)); transform-origin: top left; }
+        .mou.clicking { transform: scale(0.75); filter: drop-shadow(0px 1px 1px rgba(0,0,0,0.6)); }
+        
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+        
+        .sbar { background: #217346; color: #fff; font-size: 12px; padding: 4px 16px; display: flex; gap: 25px; justify-content: space-between; min-height: 24px; transition: background 0.3s; }
+        .sbar span { display: flex; align-items: center; gap: 5px; }
+        
+        /* --- DIVIDER --- */
+        .divider { margin: 10px 0 25px 0; display: flex; align-items: center; gap: 12px; }
+        .divider-line { flex: 1; height: 1px; background: linear-gradient(to right, transparent, #ccc, transparent); }
+        .divider-txt { font-size: 14px; color: #555; font-weight: 600; white-space: nowrap; display: flex; align-items: center; gap: 8px; background: #f5f5f5; padding: 0 10px; border-radius: 12px; }
+        .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #217346; display: inline-block; animation: pulse 2s ease-in-out infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 0.5; transform: scale(1); } 50% { opacity: 1; transform: scale(1.3); box-shadow: 0 0 8px rgba(33,115,70,0.6); } }
+        
+        /* --- SPILL ARRAY STYLES --- */
+        .flash-green { animation: flashCell 1s ease-out; }
+        .spill-data { color: #005a9e; font-weight: 600; background: #eff6fc; border: 1px solid #cce3f5; }
+        .spill-error { color: #d13438; font-weight: bold; background: #fdf3f4; }
+        @keyframes flashCell { 0% { background-color: #a8e6cf; } 100% { background-color: inherit; } }
+
+        .f-text { color: #0000ff; }
+        .s-text { color: #a31515; }
+
+        @media (max-width: 768px) {
+            .container { padding: 15px; }
+            .ctrl-actions { flex-direction: column; align-items: stretch; }
+            .ctrl-info { margin-left: 0; justify-content: center; margin-top: 10px; }
+            .sbar { flex-wrap: wrap; justify-content: center; gap: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Simulasi Fungsi Dynamic Array: FILTER</h1>
+        <p>Pelajari eksekusi penulisan fungsi FILTER untuk mengekstrak baris data berdasarkan kriteria tertentu secara dinamis.</p>
+    </div>
+
+    <!-- TABS (Pilih rumus di sini) -->
+    <div class="formula-tabs">
+        <button class="tab-btn active" onclick="setFormulaType('FILTER_1', this)">FILTER (1 Kriteria)</button>
+        <button class="tab-btn" onclick="setFormulaType('FILTER_2', this)">FILTER (Multi Kriteria)</button>
+    </div>
+
+    <!-- EXPLANATION BOX DETAIL (Tetap di bawah tab rumus) -->
+    <div class="explanation-box" id="info-box"></div>
+
+    <!-- ANIMATION CANVAS (WORKBOOK ATAS) -->
+    <div class="xl top-xl">
+        <div class="tbar" style="background:#217346">
+            <div class="macs"><div class="mac" style="background:#ff5f56"></div><div class="mac" style="background:#ffbd2e"></div><div class="mac" style="background:#27c93f"></div></div>
+            <span class="tbar-t">Simulasi_Excel.xlsx - Excel (Read-Only)</span>
+        </div>
+        <div class="ribbon">
+            <span class="rb" style="background:#e2f0e2; font-weight:bold;">Beranda</span>
+            <span class="rb">Sisipkan</span>
+            <span class="rb">Tata Letak</span>
+            <span class="rb">Rumus</span>
+            <span class="rb">Data</span>
+        </div>
+        <div class="fbar">
+            <div class="nb" id="t-nb"></div>
+            <div class="ffx"><i>fx</i></div>
+            <div class="ft" id="t-ft"></div>
+        </div>
+        <div class="gw" id="t-gw">
+            <table id="t-table">
+                <!-- Tabel digenerate oleh JavaScript -->
+            </table>
+            <!-- Animation Overlays -->
+            <div class="xlcur" id="cur"></div>
+            <div id="ants" class="formula-sel"></div>
+            <div class="mou" id="mou">
+                <svg width="18" height="22" viewBox="0 0 16 20">
+                    <path d="M1,1 L1,16 L5,12 L7.5,18 L9.8,17 L7.2,11 L12,11 Z" fill="#fff" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </div>
+        <div class="sbar" id="sbar">
+            <span id="sbar-left">Siap</span>
+            <span id="sbar-right"></span>
+        </div>
+    </div>
+
+    <!-- CONTROLS BOX (Tombol Jalankan ada di bawah Canvas) -->
+    <div class="ctrl">
+        <div class="ctrl-actions">
+            <button class="btnr" id="runBtn" onclick="runAnimation()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                Jalankan Animasi
+            </button>
+            <button class="btng" id="resetBtn" onclick="resetSimulation()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+                Reset
+            </button>
+            <div class="ctrl-info">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#217346" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                Edit sel kuning (kriteria data) di workbook bawah
+            </div>
+        </div>
+    </div>
+
+    <!-- EXPLANATION BOX SINGKAT / SYNTAX (Dipindah ke bawah tombol kontrol) -->
+    <div class="short-info-box" id="short-info-box"></div>
+
+    <!-- DIVIDER AREA INPUT -->
+    <div class="divider">
+        <div class="divider-line"></div>
+        <span class="divider-txt"><span class="sync-dot"></span> Area Input Data</span>
+        <div class="divider-line"></div>
+    </div>
+
+    <!-- INPUT WORKBOOK (WORKBOOK BAWAH) -->
+    <div class="xl" style="margin-bottom: 0;">
+        <div class="tbar" style="background:#005a9e">
+            <div class="macs"><div class="mac" style="background:#ff5f56"></div><div class="mac" style="background:#ffbd2e"></div><div class="mac" style="background:#27c93f"></div></div>
+            <span class="tbar-t">DataInput.xlsx - Mode Edit</span>
+        </div>
+        <div class="fbar">
+            <div class="nb" id="b-nb"></div>
+            <div class="ffx"><i>fx</i></div>
+            <div class="ft" id="b-ft"></div>
+        </div>
+        <div class="gw">
+            <table id="b-table">
+                <!-- Tabel digenerate oleh JavaScript -->
+            </table>
+        </div>
+        <div class="sbar" style="background:#005a9e;">
+            <span>Mode Edit Aktif - Data sinkron ke atas otomatis</span>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Grid Setup dengan ukuran lebar baru dari layout A-K (Max 1250px)
+    const COLUMNS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'];
+    const ROWS = [1, 2, 3, 4, 5, 6, 7];
+    
+    let currentFormulaType = 'FILTER_1';
+    let isAnimating = false;
+
+    // Helper offset: mencari posisi id sel hasil spill
+    function offsetCell(baseId, rOff, cOff) {
+        const c = baseId[0];
+        const r = parseInt(baseId.substring(1));
+        const cIdx = COLUMNS.indexOf(c);
+        return COLUMNS[cIdx + cOff] + (r + rOff);
+    }
+
+    // --- DEFINISI SCENARIO & FORMULA ---
+    const SCENARIOS = {
+        'FILTER_1': {
+            title: 'FILTER (1 Kriteria)',
+            shortHtml: '<strong>FILTER:</strong> Memisahkan dan menampilkan baris data dari array/tabel utama yang memenuhi syarat (True) yang kita tentukan.<span class="formula-text">=FILTER(array, include, [if_empty])</span>',
+            syntax: '=FILTER(Range_Data_Keseluruhan, Range_Kriteria = Nilai_Kriteria, "Teks_Bila_Kosong")',
+            kegunaan: 'Mengekstrak atau menyaring data secara instan tanpa menggunakan fitur AutoFilter manual. Hasilnya berupa <em>Spill Array</em> (data akan langsung "tumpah" menempati sel-sel kosong di sekitarnya).<br><br><strong>Aplikasi dalam Pekerjaan:</strong> Sangat berguna untuk membuat laporan dinamis, dasbor (dashboard), atau merekap data mentah (seperti daftar transaksi harian) menjadi daftar spesifik secara otomatis. Anda tidak perlu lagi melakukan copy-paste atau mengklik AutoFilter berulang kali ketika ada data baru masuk.<br><br><strong>Perbedaan dengan XLOOKUP:</strong><br>• <strong>XLOOKUP:</strong> Dirancang untuk pencarian tunggal. Jika ada banyak data yang cocok, ia <em>hanya mengembalikan satu baris data pertama</em> yang ia temukan.<br>• <strong>FILTER:</strong> Dirancang untuk pencarian majemuk. Ia akan mengembalikan <em>semua baris data</em> yang memenuhi kriteria (jika ada 10 yang cocok, kesepuluhnya akan ditarik sekaligus).',
+            contoh: '=FILTER(A2:C6, B2:B6=F1)',
+            caraKerja: [
+                'Excel akan mengevaluasi kondisi <strong>B2:B6=F1</strong>. Ia akan mengecek baris mana saja pada kolom Divisi (B) yang isinya sama dengan sel F1 ("IT").',
+                'Baris yang cocok (True) akan dipertahankan, baris yang tidak (False) akan diabaikan.',
+                'Kemudian, rumus mengambil data yang dipertahankan tersebut dari rentang utamanya yaitu <strong>A2:C6</strong>.',
+                'Data hasil saringan akan "ditumpahkan" (Spilled) mulai dari sel E3 ke kanan dan ke bawah.'
+            ],
+            resultCell: 'E3',
+            initialData: {
+                'A1': 'Nama', 'B1': 'Divisi', 'C1': 'Skor',
+                'A2': 'Budi', 'B2': 'IT', 'C2': '80',
+                'A3': 'Ani', 'B3': 'HRD', 'C3': '90',
+                'A4': 'Joko', 'B4': 'IT', 'C4': '88',
+                'A5': 'Siti', 'B5': 'Finance', 'C5': '92',
+                'A6': 'Rudi', 'B6': 'IT', 'C6': '85',
+                'E1': 'Filter Divisi:', 'F1': 'IT', 
+                'E2': 'Hasil Nama', 'F2': 'Hasil Divisi', 'G2': 'Hasil Skor'
+            },
+            editableCells: ['A2','A3','A4','A5','A6', 'B2','B3','B4','B5','B6', 'C2','C3','C4','C5','C6', 'F1'],
+            headers: ['A1','B1','C1','E2','F2','G2'],
+            lblCells: ['E1'],
+            eval: (data) => {
+                const criteria = data['F1'].toLowerCase();
+                const result = [];
+                for(let r=2; r<=6; r++) { 
+                    if(data[`B${r}`].toLowerCase() === criteria) {
+                        result.push([data[`A${r}`], data[`B${r}`], data[`C${r}`]]);
+                    } 
+                }
+                return result;
+            },
+            animSteps: async (data) => {
+                await moveMou('t-E3'); await clickMou(); 
+                await hl('E','3'); await moveCur('t-E3'); await sleep(200);
+                await typeTextInBar("=FILTER(");
+                
+                await hlAll();
+                await dragAndType('t-A2', 't-C6', "A2:C6, "); hideAnts();
+                
+                await hlAll();
+                await dragAndType('t-B2', 't-B6', "B2:B6="); hideAnts();
+                
+                await hl('F','1');
+                await dragAndType('t-F1', 't-F1', "F1)"); hideAnts(); await sleep(300); 
+            }
+        },
+        'FILTER_2': {
+            title: 'FILTER (Multi Kriteria / AND)',
+            shortHtml: '<strong>FILTER Multi Kondisi:</strong> Menggunakan simbol perkalian ( * ) sebagai operator logika AND antar beberapa kelompok kriteria.<span class="formula-text">=FILTER(array, (kondisi_1) * (kondisi_2))</span>',
+            syntax: '=FILTER(Range_Data, (Kondisi1) * (Kondisi2))',
+            kegunaan: 'Menyaring data yang harus memenuhi <strong>lebih dari satu syarat sekaligus</strong>. Contoh: Karyawan IT YANG skornya di atas atau sama dengan nilai tertentu.<br><br><strong>Aplikasi dalam Pekerjaan:</strong> Sangat membantu untuk analisis data yang lebih kompleks, seperti menarik daftar invoice yang "Belum Lunas" <strong>DAN</strong> "Jatuh tempo bulan ini". Anda akan langsung mendapat daftar lengkapnya secara otomatis tanpa harus mem-filter banyak kolom satu per satu.<br><br><strong>Perbedaan dengan XLOOKUP:</strong><br>Sama seperti fungsi tunggal, meskipun XLOOKUP bisa diakali dan dikombinasikan untuk mencari dengan multi-kriteria, ia tetap hanya menghasilkan baris data pertama yang ia temukan. Hanya <strong>FILTER</strong> yang bisa menampilkan keseluruhan data/baris secara utuh yang lolos dari semua syarat yang ditetapkan.',
+            contoh: '=FILTER(A2:C6, (B2:B6=F1)*(C2:C6>=F2))',
+            caraKerja: [
+                'Excel memproses dua kondisi dalam tanda kurung: <strong>(B2:B6=F1)</strong> dan <strong>(C2:C6>=F2)</strong>.',
+                'Simbol bintang <strong>( * )</strong> berfungsi seperti logika AND. Artinya kedua syarat harus bernilai TRUE agar baris data diloloskan.',
+                'Jika ingin memakai logika OR (Salah satu syarat terpenuhi), kita bisa menggunakan simbol plus <strong>( + )</strong>.',
+                'Baris yang lolos seleksi kemudian diambil utuh dari rentang <strong>A2:C6</strong> dan ditumpahkan (Spilled) ke area hasil.'
+            ],
+            resultCell: 'E4',
+            initialData: {
+                'A1': 'Nama', 'B1': 'Divisi', 'C1': 'Skor',
+                'A2': 'Budi', 'B2': 'IT', 'C2': '80',
+                'A3': 'Ani', 'B3': 'HRD', 'C3': '90',
+                'A4': 'Joko', 'B4': 'IT', 'C4': '88',
+                'A5': 'Siti', 'B5': 'Finance', 'C5': '92',
+                'A6': 'Rudi', 'B6': 'IT', 'C6': '85',
+                'E1': 'Filter Divisi:', 'F1': 'IT', 
+                'E2': 'Min. Skor:', 'F2': '85',
+                'E3': 'Hasil Nama', 'F3': 'Hasil Divisi', 'G3': 'Hasil Skor'
+            },
+            editableCells: ['A2','A3','A4','A5','A6', 'B2','B3','B4','B5','B6', 'C2','C3','C4','C5','C6', 'F1', 'F2'],
+            headers: ['A1','B1','C1','E3','F3','G3'],
+            lblCells: ['E1', 'E2'],
+            eval: (data) => {
+                const criteriaDiv = data['F1'].toLowerCase();
+                const criteriaScore = parseInt(data['F2']) || 0;
+                const result = [];
+                for(let r=2; r<=6; r++) { 
+                    const score = parseInt(data[`C${r}`]) || 0;
+                    if(data[`B${r}`].toLowerCase() === criteriaDiv && score >= criteriaScore) {
+                        result.push([data[`A${r}`], data[`B${r}`], data[`C${r}`]]);
+                    } 
+                }
+                return result;
+            },
+            animSteps: async (data) => {
+                await moveMou('t-E4'); await clickMou(); 
+                await hl('E','4'); await moveCur('t-E4'); await sleep(200);
+                await typeTextInBar("=FILTER(");
+                
+                await hlAll();
+                await dragAndType('t-A2', 't-C6', "A2:C6, "); hideAnts();
+                
+                await typeTextInBar("(");
+                await hlAll();
+                await dragAndType('t-B2', 't-B6', "B2:B6="); hideAnts();
+                
+                await hl('F','1');
+                await dragAndType('t-F1', 't-F1', "F1)*("); hideAnts();
+                
+                await hlAll();
+                await dragAndType('t-C2', 't-C6', "C2:C6>="); hideAnts();
+                
+                await hl('F','2');
+                await dragAndType('t-F2', 't-F2', "F2))"); hideAnts(); await sleep(300); 
+            }
+        }
+    };
+
+    // --- SETUP & RENDER ---
+    function generateTables() {
+        const createHTML = (prefix) => {
+            let html = '<colgroup><col style="width:35px">';
+            // Disesuaikan agar E, F, G cukup lebar untuk area Spill
+            COLUMNS.forEach(c => {
+                if (['E', 'F', 'G'].includes(c)) {
+                    html += '<col style="width:110px">'; // Area Hasil (Spill)
+                } else if (c === 'I') {
+                    html += '<col style="width:200px">'; // I diperlebar untuk memberi ruang melayang box
+                } else {
+                    html += '<col style="width:100px">'; // Sisanya standar
+                }
+            });
+            html += '<col style="width:auto"></colgroup><thead><tr><th class="cn"></th>';
+            COLUMNS.forEach(c => html += `<th class="ch" id="${prefix}-ch${c}">${c}</th>`);
+            html += '</tr></thead><tbody>';
+            ROWS.forEach(r => {
+                html += `<tr><td class="rn" id="${prefix}-rn${r}">${r}</td>`;
+                COLUMNS.forEach(c => html += `<td class="c" id="${prefix}-${c}${r}"></td>`);
+                html += '<td class="c" style="background:#f9f9f9"></td></tr>';
+            });
+            html += '</tbody>';
+            return html;
+        };
+        
+        document.getElementById('t-table').innerHTML = createHTML('t');
+        document.getElementById('b-table').innerHTML = createHTML('b');
+    }
+
+    function setFormulaType(type, btnElement) {
+        if (isAnimating) return;
+        currentFormulaType = type;
+        
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        if (btnElement) btnElement.classList.add('active');
+        
+        updateInfoBox();
+        loadDataToGrid();
+        resetSimulation();
+    }
+
+    function loadDataToGrid() {
+        const sc = SCENARIOS[currentFormulaType];
+        
+        // Bersihkan seluruh cell
+        document.querySelectorAll('.c').forEach(cell => {
+            cell.textContent = '';
+            cell.className = 'c';
+            cell.contentEditable = false;
+            cell.style = ''; // reset inline styles
+        });
+
+        // Set Data Awal
+        for (const [id, val] of Object.entries(sc.initialData)) {
+            const topEl = document.getElementById(`t-${id}`);
+            const btmEl = document.getElementById(`b-${id}`);
+            if(topEl) topEl.textContent = val;
+            if(btmEl) btmEl.textContent = val;
+        }
+
+        // Set Format UI (Headers & Editable)
+        sc.headers.forEach(id => {
+            const topEl = document.getElementById(`t-${id}`);
+            const btmEl = document.getElementById(`b-${id}`);
+            if(topEl) topEl.classList.add('hdr');
+            if(btmEl) btmEl.classList.add('hdr');
+        });
+
+        if (sc.lblCells) {
+            sc.lblCells.forEach(id => {
+                const topEl = document.getElementById(`t-${id}`);
+                const btmEl = document.getElementById(`b-${id}`);
+                if(topEl) topEl.classList.add('lbl');
+                if(btmEl) btmEl.classList.add('lbl');
+            });
+        }
+
+        sc.editableCells.forEach(id => {
+            const bCell = document.getElementById(`b-${id}`);
+            if(bCell) {
+                bCell.classList.add('inp');
+                bCell.contentEditable = true;
+                bCell.style.textAlign = 'center';
+                bCell.style.fontWeight = '500';
+            }
+            
+            const tCell = document.getElementById(`t-${id}`);
+            if(tCell) tCell.style.textAlign = 'center';
+        });
+
+        setupInputListeners();
+    }
+
+    function setupInputListeners() {
+        const sc = SCENARIOS[currentFormulaType];
+        
+        sc.editableCells.forEach(id => {
+            const inp = document.getElementById(`b-${id}`);
+            const topCell = document.getElementById(`t-${id}`);
+            
+            if(!inp) return;
+
+            // Re-bind (clone to remove old listeners just in case)
+            const newInp = inp.cloneNode(true);
+            inp.parentNode.replaceChild(newInp, inp);
+            
+            newInp.addEventListener('input', () => {
+                let val = newInp.textContent.trim();
+                topCell.textContent = val;
+                document.getElementById('b-ft').textContent = val;
+
+                // Sinkronisasi otomatis ke Spill Array jika formula sudah pernah dijalankan
+                if(!isAnimating && document.getElementById(`t-${sc.resultCell}`).dataset.raw !== "") {
+                    triggerSpillArraySilent();
+                }
+            });
+
+            newInp.addEventListener('focus', () => {
+                document.getElementById('b-nb').textContent = id;
+                document.getElementById('b-ft').textContent = newInp.textContent.trim();
+                setTimeout(() => document.execCommand('selectAll', false, null), 10);
+            });
+            
+            newInp.addEventListener('keydown', e => {
+                if(e.key === 'Enter') { e.preventDefault(); newInp.blur(); }
+            });
+        });
+    }
+
+    function updateInfoBox() {
+        const info = SCENARIOS[currentFormulaType];
+        document.getElementById('short-info-box').innerHTML = info.shortHtml;
+
+        let caraKerjaList = '';
+        info.caraKerja.forEach(step => { caraKerjaList += `<li>${step}</li>`; });
+
+        document.getElementById('info-box').innerHTML = `
+            <h3>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                ${info.title}
+            </h3>
+            <h4>1. Syntax dari Rumus</h4>
+            <p>Bentuk penulisan standarnya adalah: <span class="code-snippet">${info.syntax}</span></p>
+            <h4>2. Rumus ini digunakan untuk apa?</h4>
+            <p>${info.kegunaan}</p>
+            <h4>3. Gimana cara kerja dan cara pakainya?</h4>
+            <p>Pada animasi di atas, kita menyimulasikan penggunaan rumus: <span class="code-snippet">${info.contoh}</span></p>
+            <ul>${caraKerjaList}</ul>
+        `;
+    }
+
+    // --- ANIMATION HELPERS ---
+    const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+    // Perhitungan Posisi Anti-Meleset dengan Scroll Offset
+    function cPos(id){
+        const el = document.getElementById(id);
+        const wr = document.getElementById('t-gw');
+        const wrRect = wr.getBoundingClientRect();
+        const er = el.getBoundingClientRect();
+        return { 
+            t: er.top - wrRect.top + wr.scrollTop, 
+            l: er.left - wrRect.left + wr.scrollLeft, 
+            w: er.width, 
+            h: er.height 
+        };
+    }
+
+    async function moveCur(id){
+        const r = cPos(id);
+        const c = document.getElementById('cur');
+        c.style.opacity = '1';
+        c.style.top = r.t + 'px'; c.style.left = r.l + 'px';
+        c.style.width = r.w + 'px'; c.style.height = r.h + 'px';
+        await sleep(450);
+    }
+
+    async function moveMou(id, offsetX = 0.5, offsetY = 0.5){
+        const r = cPos(id);
+        const m = document.getElementById('mou');
+        m.style.opacity = '1';
+        m.style.top = (r.t + r.h * offsetY) + 'px';
+        m.style.left = (r.l + r.w * offsetX) + 'px';
+        await sleep(450);
+    }
+    
+    async function clickMou() {
+        const m = document.getElementById('mou');
+        m.classList.add('clicking');
+        await sleep(150);
+        m.classList.remove('clicking');
+        await sleep(150);
+    }
+
+    // FUNGSI BARU: Animasi Paralel (Seret Mouse dan Ngetik bareng)
+    async function dragAndType(startId, endId, textToType) {
+        await moveMou(startId, 0.5, 0.5);
+        const m = document.getElementById('mou');
+        const ants = document.getElementById('ants');
+        
+        m.classList.add('clicking'); 
+        await sleep(150);
+        
+        ants.style.transition = 'none';
+        showAntsRange(startId, startId); 
+        ants.getBoundingClientRect(); 
+        ants.style.transition = '';
+        
+        const promises = [];
+        
+        if (startId !== endId) {
+            promises.push(moveMou(endId, 0.8, 0.8)); 
+            showAntsRange(startId, endId); 
+        }
+        
+        if (textToType) {
+            promises.push(typeTextInBar(textToType));
+        }
+
+        if (promises.length > 0) {
+            await Promise.all(promises); 
+        }
+        
+        m.classList.remove('clicking'); 
+        await sleep(150);
+    }
+
+    function showAntsRange(startId, endId) {
+        const r1 = cPos(startId);
+        const r2 = cPos(endId);
+        const minT = Math.min(r1.t, r2.t);
+        const minL = Math.min(r1.l, r2.l);
+        const maxB = Math.max(r1.t + r1.h, r2.t + r2.h);
+        const maxR = Math.max(r1.l + r1.w, r2.l + r2.w);
+        
+        const ants = document.getElementById('ants');
+        ants.style.left = minL + 'px';
+        ants.style.top = minT + 'px';
+        ants.style.width = (maxR - minL) + 'px';
+        ants.style.height = (maxB - minT) + 'px';
+        ants.style.opacity = '1';
+    }
+
+    function hideAnts() { document.getElementById('ants').style.opacity = '0'; }
+
+    function hlAll(off = true) {
+        if(off) {
+            document.querySelectorAll('.rn.hl, .ch.hl').forEach(el => el.classList.remove('hl'));
+            document.getElementById('t-nb').textContent = '';
+        }
+    }
+
+    function hl(col, row) {
+        hlAll(true);
+        if(col) document.getElementById('t-ch' + col).classList.add('hl');
+        if(row) document.getElementById('t-rn' + row).classList.add('hl');
+        if(col && row) document.getElementById('t-nb').textContent = col + row;
+    }
+
+    async function typeTextInBar(text) {
+        const sc = SCENARIOS[currentFormulaType];
+        const targetCellId = `t-${sc.resultCell}`;
+        const targetCell = document.getElementById(targetCellId);
+        const fbar = document.getElementById('t-ft');
+        
+        targetCell.className = 'c editing';
+        let currentRaw = targetCell.dataset.raw || "";
+        
+        const delayPerChar = 450 / Math.max(text.length, 1);
+
+        for (let i = 0; i < text.length; i++) {
+            if(!isAnimating) break;
+            currentRaw += text[i];
+            targetCell.dataset.raw = currentRaw;
+            
+            // Format warna ala Excel
+            let displayHTML = currentRaw
+                .replace(/(=?(?:FILTER)\()/gi, '<strong class=>$1</strong>')
+                .replace(/(".*?")/g, '<span class="s-text">$1</span>') 
+                + '<span class="bcur"></span>';
+                
+            // Gunakan kotak edit melayang menimpa sel lain
+            targetCell.innerHTML = `<div class="edit-box">${displayHTML}</div>`;
+            fbar.innerHTML = displayHTML;
+            await sleep(delayPerChar);
+        }
+    }
+
+    // --- MAIN EXECUTION & SPILL ARRAY LOGIC ---
+    function getCurrentData() {
+        const data = {};
+        const sc = SCENARIOS[currentFormulaType];
+        for(let r=1; r<=7; r++){
+            for(let c of COLUMNS){
+                const el = document.getElementById(`b-${c}${r}`);
+                data[`${c}${r}`] = el ? el.textContent.trim() : '';
+            }
+        }
+        return data;
+    }
+
+    function clearSpillArea() {
+        const sc = SCENARIOS[currentFormulaType];
+        const rStart = parseInt(sc.resultCell.substring(1));
+        
+        for(let r = rStart; r <= 7; r++) {
+            for(let c of ['E', 'F', 'G']) {
+                const cell = document.getElementById(`t-${c}${r}`);
+                if(cell) {
+                    cell.textContent = '';
+                    cell.className = 'c';
+                }
+            }
+        }
+    }
+
+    function renderSpillArray(result, sc, animate = true) {
+        const targetCell = document.getElementById(`t-${sc.resultCell}`);
+        
+        if (result.length === 0) {
+            targetCell.innerHTML = '#CALC!';
+            targetCell.className = `c r spill-error ${animate ? 'flash-green' : ''}`;
+            document.getElementById('sbar-right').innerHTML = `Peringatan: Tidak ada data yang cocok (#CALC!)`;
+        } else {
+            result.forEach((rowData, rIdx) => {
+                rowData.forEach((val, cIdx) => {
+                    const targetId = offsetCell(sc.resultCell, rIdx, cIdx);
+                    const cell = document.getElementById(`t-${targetId}`);
+                    if (cell) {
+                        cell.innerHTML = val;
+                        // Rata tengah bila angka, rata kiri bila teks (kecuali header)
+                        const isNum = !isNaN(val) && val !== '';
+                        cell.style.textAlign = isNum ? 'center' : 'left';
+                        cell.className = `c r spill-data ${animate ? 'flash-green' : ''}`;
+                    }
+                });
+            });
+            document.getElementById('sbar-right').innerHTML = `Spill Array sukses: ${result.length} baris data disaring.`;
+        }
+    }
+
+    function triggerSpillArraySilent() {
+        clearSpillArea();
+        const sc = SCENARIOS[currentFormulaType];
+        const currentData = getCurrentData();
+        const result = sc.eval(currentData);
+        renderSpillArray(result, sc, false); 
+    }
+
+    async function runAnimation() {
+        if (isAnimating) return;
+        isAnimating = true;
+        
+        document.getElementById('runBtn').disabled = true;
+        document.getElementById('runBtn').innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> Mensimulasikan...';
+        document.getElementById('resetBtn').disabled = true;
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.disabled = true);
+        
+        const sbarL = document.getElementById('sbar-left');
+        sbarL.textContent = 'Mengeksekusi Rumus...';
+        document.getElementById('sbar-right').textContent = "";
+        
+        const sc = SCENARIOS[currentFormulaType];
+        const targetCell = document.getElementById(`t-${sc.resultCell}`);
+        
+        clearSpillArea();
+        targetCell.dataset.raw = "";
+        document.getElementById('t-ft').innerHTML = '';
+        hideAnts();
+        hlAll(true);
+
+        const currentData = getCurrentData();
+
+        try {
+            await sc.animSteps(currentData);
+            
+            if(!isAnimating) throw new Error("Aborted");
+
+            // Menghilangkan semut sesaat setelah rumus selesai diketik
+            hideAnts(); 
+
+            sbarL.textContent = 'Menumpahkan Array (Spill)...';
+            await moveMou(`t-A7`, 0, 0); 
+            document.getElementById('mou').style.opacity = '0';
+            await sleep(300);
+
+            const result = sc.eval(currentData);
+            
+            const finalFormulaHTML = targetCell.dataset.raw
+                .replace(/(=?(?:FILTER)\()/gi, '<strong class=>$1</strong>')
+                .replace(/(".*?")/g, '<span class="s-text">$1</span>');
+            document.getElementById('t-ft').innerHTML = finalFormulaHTML;
+            
+            // Render hasil dengan efek Spill Array flash hijau
+            renderSpillArray(result, sc, true);
+
+            hl('',''); 
+            sbarL.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;"><polyline points="20 6 9 17 4 12"></polyline></svg> Selesai';
+
+        } catch (e) {
+            console.log("Animation stop:", e);
+        } finally {
+            isAnimating = false;
+            const btn = document.getElementById('runBtn');
+            btn.disabled = false;
+            btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg> Simulasikan Ulang';
+            document.getElementById('resetBtn').disabled = false;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.disabled = false);
+        }
+    }
+
+    function resetSimulation() {
+        isAnimating = false;
+        
+        document.getElementById('cur').style.opacity = '0';
+        document.getElementById('mou').style.opacity = '0';
+        hideAnts();
+        hlAll(true);
+        
+        clearSpillArea();
+        
+        const sc = SCENARIOS[currentFormulaType];
+        const cell = document.getElementById(`t-${sc.resultCell}`);
+        if(cell) {
+            cell.dataset.raw = '';
+        }
+        
+        document.getElementById('sbar-left').innerHTML = 'Siap';
+        document.getElementById('sbar-right').innerHTML = '';
+        document.getElementById('t-ft').innerHTML = '';
+        
+        const btn = document.getElementById('runBtn');
+        btn.disabled = false;
+        btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg> Jalankan Animasi';
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.disabled = false);
+    }
+
+    // Initialize
+    window.onload = () => {
+        generateTables();
+        setFormulaType('FILTER_1', document.querySelector('.tab-btn.active'));
+    };
+</script>
+
+</body>
+</html>
